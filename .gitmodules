@@ -1,0 +1,3 @@
+[submodule "robodojo"]
+	path = third_party/RoboDojo
+	url = https://github.com/Mosi-AI/RoboDojo.git

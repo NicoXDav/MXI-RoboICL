@@ -1,0 +1,23 @@
+{
+  "id": "roboicl-1shot-j18-b6-v1-cache-extensions",
+  "model": "your-model",
+  "api_mode": "responses",
+  "endpoint": "https://api.example.com/v1/responses",
+  "shot_count": 1,
+  "train_chunk_count": 18,
+  "train_reference_strategy": "uniform",
+  "harness_overrides": {
+    "reasoning_effort": "xhigh",
+    "max_output_tokens": null,
+    "train_result_observations": true,
+    "demo_message_format": "tool_calls",
+    "provider_prompt_cache_options": true,
+    "provider_prompt_cache_breakpoints": true,
+    "live_anchor_count": 6,
+    "live_retain_latest": true,
+    "max_context_images": 50,
+    "ik_continuity_guard": true,
+    "max_action_corrections": 0,
+    "max_transport_attempts": 1
+  }
+}

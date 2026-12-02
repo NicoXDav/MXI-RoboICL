@@ -1,0 +1,2 @@
+-r requirements-policy.txt
+pytest==9.2.0

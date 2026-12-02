@@ -1,0 +1,18 @@
+{
+  "task_note": "Keep both arms in their initial-pose regions until the opponent has finished discarding and returned. Then lay down exactly the three tiles matching the discard, leaving every other hand tile upright. Draw one replacement tile from the end of the wall; preserve its required flat intermediate orientation, then finish with it standing vertically upright immediately adjacent to the rightmost tile in your row. Finish with open grippers.",
+  "official_task_documentation": {
+    "version": "robodojo-public-2026-09-23",
+    "source": "https://robodojo-benchmark.com/doc/sim-tasks/make-kong/",
+    "description": "There is a Mahjong setup. The opponent first pushes out a tile. The robot needs to observe the discarded tile, identify the matching tiles on its side, and perform a valid kong action. The setup guarantees that a kong is possible.",
+    "scoring": [
+      {
+        "score": "0",
+        "condition": "The kong declaration state is not completed."
+      },
+      {
+        "score": "100",
+        "condition": "The three matching Mahjong tiles are pushed down, the non-matching tiles remain upright on the table, the target tile is correctly grasped and placed at the required position, the gripper is open, and no invalid robot motion is detected."
+      }
+    ]
+  }
+}

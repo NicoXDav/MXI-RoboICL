@@ -1,0 +1,31 @@
+{
+  "schema": "roboicl.upstream.v3",
+  "packages": [
+    {
+      "name": "RoboDojo",
+      "path": "third_party/RoboDojo",
+      "url": "https://github.com/Mosi-AI/RoboDojo.git",
+      "commit": "43fb1ba80b9a654f6b37ead0019ec411ff894351",
+      "upstream_base": "09bd5f5e762b949f5858ece31347ce62057b3a5e"
+    },
+    {
+      "name": "XPolicyLab",
+      "path": "third_party/RoboDojo/XPolicyLab",
+      "url": "https://github.com/Mosi-AI/XPolicyLab.git",
+      "commit": "0e51d2d2010882241f8ad8a31b5dee9b0e62c753"
+    },
+    {
+      "name": "IsaacLab",
+      "path": "third_party/RoboDojo/third_party/IsaacLab",
+      "url": "https://github.com/yuechen0614/IsaacLab.git",
+      "commit": "afca7b09d60d8beb9c1cb28b43066499940b969b"
+    },
+    {
+      "name": "cuRobo",
+      "path": "third_party/RoboDojo/third_party/curobo",
+      "url": "https://github.com/yuechen0614/curobo.git",
+      "commit": "d17b54ce32cba095c0b000c4c58777075d11de0e"
+    }
+  ],
+  "integration": "RoboICL pins a RoboDojo integration commit based on official 09bd5f5, including the official XPolicyLab RoboICL adapter; IsaacLab and cuRobo remain the exact nested submodules selected by that RoboDojo base."
+}

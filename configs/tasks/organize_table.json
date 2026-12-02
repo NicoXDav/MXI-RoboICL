@@ -1,0 +1,36 @@
+{
+  "task_note": "Complete all four arrangements together, then return both robot arms to their initial positions and orientations. Place the mouse on the mouse pad with the required heading. Position the keyboard in the visible frame, aligned with the frame and covering its marked target region, with its top surface upward. Place the figurine upright and centered on the stand. Place the alarm clock upright on top of the drawer; laying it on its back does not satisfy upright placement. There is no additional prescribed horizontal facing direction for the figurine or alarm clock. Leave all four objects resting stably in their required arrangements. The drawer is a static fixture with no movable drawer joint; opening it and storing miscellaneous items are not implemented in this scene.",
+  "reference_instruction_aliases": {
+    "standard": [
+      "Place the alarm clock on the drawer, put the figurine on the stand, place the mouse on the mouse pad, and push the keyboard into the frame."
+    ]
+  },
+  "official_task_documentation": {
+    "version": "robodojo-runtime-726e9aa-2026-09-19",
+    "source": "https://github.com/Mosi-AI/RoboDojo/blob/726e9aabfaa642203722eb126f5eaf0f37f3e1ad/task/RoboDojo/tasks/organize_table.py#L100-L104",
+    "description": "Organize the four target items by placing the alarm clock on the drawer, putting the figurine on the stand, placing the mouse on the mouse pad, and pushing the keyboard into the frame.",
+    "comment": "The current runtime instruction intentionally removes the unsupported drawer-opening and miscellaneous-item suffix found in older documentation and TRAIN metadata. Do not open the drawer or search for miscellaneous items.",
+    "scoring": [
+      {
+        "score": "0",
+        "condition": "No target item is organized correctly."
+      },
+      {
+        "score": "25",
+        "condition": "Any one target item is organized correctly: mouse on mouse pad, keyboard in the frame, figurine on its stand, or alarm clock on the drawer, with both grippers open."
+      },
+      {
+        "score": "50",
+        "condition": "Any two target items are organized correctly, with both grippers open."
+      },
+      {
+        "score": "75",
+        "condition": "Any three target items are organized correctly, with both grippers open."
+      },
+      {
+        "score": "100",
+        "condition": "All four target items are organized correctly with both grippers open; successful task completion additionally requires the robot to return to origin."
+      }
+    ]
+  }
+}
