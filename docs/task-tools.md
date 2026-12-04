@@ -1,53 +1,38 @@
-# Task tools and guidance
+# Optional Task-Local Tools
 
-Task-specific instructions are loaded from `configs/tasks/<task>.json` into the opening `TASK NOTE` paragraph. The runtime task instruction and public task documentation remain separate. Shared system instructions, task horizons, and task-specific motion limits use the same composition path.
+Task-local tools are **disabled by default** and are enabled only when explicitly requested via CLI flag or environment variable.
 
-Task notes describe manipulation strategy; tool schemas and usage instructions are supplied separately by the policy.
+## Hang Mugs — Landmark Measurement
 
-## Hang Mugs
-
-`configs/tasks/hang_mugs.json` enables `icl_task_geometry_kind=hang_mugs`. The single `act` tool accepts `mode`, `icl_task_geometry`, `actions`, and `execution_note`.
-
-- `mode=measure` supplies visible, normalized head/wrist landmarks and `actions=null`. It returns advisory handle/peg offsets, aperture geometry, and alignment axes without consuming simulator steps.
-- The next reply at the same observation must use `mode=move`. Measurement cannot follow another measurement at that observation.
-- The model retains responsibility for point identity, grasping, clearance, support verification, and motion. Missing or uncertain geometry does not establish a safe insertion.
-
-The measurement and subsequent action share one provider request deadline. To run without landmark assistance, set `ROBOICL_TASK_GEOMETRY=` for that command.
-
-Prepare a provider profile with its endpoint and model as described in the
-[README](../README.md#run), then run:
+Enable with `--enable-task-geometry` (or `ROBOICL_TASK_GEOMETRY=hang_mugs`):
 
 ```bash
 "$ROBOICL_POLICY_PYTHON" -m roboicl.run hang_mugs --shots 1 --seed 0 \
-  --profile /path/to/profile.json
+  --profile /path/to/profile.json --enable-task-geometry
 ```
 
-## Pour Balls into Vase
+When enabled, `act` supports an optional `mode=measure` call that accepts model-selected head/wrist landmarks (`actions=null`) and returns advisory handle/peg offsets and alignment axes without consuming simulator steps. The subsequent reply at the same observation uses `mode=move`.
 
-`configs/tasks/pour_balls_into_vase.json` enables `icl_pour_variant=R`. In addition to ordinary `act`, it exposes four task-local functions:
+## Pour Balls into Vase — Route Preview and Execution
 
-| Function | Behavior |
-|---|---|
-| `icl_pour_measure_table` | Estimate table geometry from calibrated RGB |
-| `icl_pour_measure_rim` | Fit an opening from model-selected image geometry |
-| `icl_pour_plan_route` | Check a complete grasp/carry/pour/restore/release/home route |
-| `icl_pour_execute_route` | Execute the cached route once, from its validated starting state |
-
-The model supplies object identity and visible geometry. The tools do not read simulator object truth or reward state. Planning checks the full route before dispatch; stale plans and changed starting states are rejected. An ordinary movement invalidates a cached plan.
-
-Execution uses native simulator steps and reports each executed action to the policy. The final receipt distinguishes completed phases, interruption, upright restoration, release, and return home. Motion completion does not establish that balls entered the vase; inspect fresh RGB. Partial execution remains part of the episode and must not be blindly repeated.
-
-Provider calls retain their 105-second budget. The task's outer RPC allowance is 230 seconds to cover native route execution; other tasks keep the standard 120-second RPC allowance. To disable route tools for a command, set `ROBOICL_POUR_VARIANT=`.
+Enable with `--enable-route-tools` (or `ROBOICL_POUR_VARIANT=R`):
 
 ```bash
 "$ROBOICL_POLICY_PYTHON" -m roboicl.run pour_balls_into_vase --shots 1 --seed 0 \
-  --profile /path/to/profile.json
+  --profile /path/to/profile.json --enable-route-tools
 ```
 
-The exact model-facing interface is [documented here](../roboicl/pour_route/interface.md).
+In addition to `act`, this exposes four task-local functions (detailed in [roboicl/pour_route/interface.md](../roboicl/pour_route/interface.md)):
 
-## Visual-feedback presets
+| Function | Description |
+|---|---|
+| `icl_pour_measure_table` | Estimates table geometry from calibrated RGB |
+| `icl_pour_measure_rim` | Fits the container opening from model-selected image points |
+| `icl_pour_plan_route` | Validates a grasp–carry–pour–restore–release–home trajectory preview |
+| `icl_pour_execute_route` | Executes the validated cached route once and returns a phase-level receipt |
 
-`configs/experimental/visual_feedback/` contains three independently selectable modes: model-estimated depth, conditional triangulation, and triangulation with head-camera gripper projections. See [visual feedback](visual-feedback.md) for image coordinates, calibration, refusal handling, and deadlines.
+Planning validates kinematics prior to execution; stale plans or ordinary `act` motions invalidate cached routes. Provider calls keep the standard 105 s request budget, with a 230 s outer RPC timeout for multi-step route execution.
 
-The final task notes cover grasp retention, handover, contact alignment, supported release, visual completion checks, and recovery. To customize a task, edit its `task_note`; do not change shared instructions to work around a task-local issue.
+## Visual-Feedback Presets
+
+Opt-in presets for calibrated two-view triangulation, head-camera gripper projections, and depth estimation are located under `configs/experimental/visual_feedback/`. See [docs/visual-feedback.md](visual-feedback.md).

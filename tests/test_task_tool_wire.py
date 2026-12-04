@@ -83,7 +83,9 @@ def roundtrip(model, exercise):
 def task_model(factory, task):
     config = load_task(task)
     version, source, documentation = render_official_task_prompt(config)
-    return factory(**config['harness_overrides'], task_note=config['task_note'],
+    tools = ({'icl_task_geometry_kind': 'hang_mugs'} if task == 'hang_mugs'
+             else {'icl_pour_variant': 'R'})
+    return factory(**config.get('harness_overrides', {}), **tools, task_note=config['task_note'],
                    official_task_documentation_version=version,
                    official_task_documentation_source=source,
                    official_task_prompt=documentation)

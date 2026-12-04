@@ -153,12 +153,12 @@ def build(task: str, source: Path, output: Path, source_sha256: str,
         if isinstance(instruction, bytes):
             instruction = instruction.decode("utf-8")
         shared = json.loads((Path(__file__).resolve().parents[1] / "configs/shared_harness.json").read_text())
-        rotation_limit = load_task(task).get("harness_overrides", {}).get(
-            "max_rotation_rad", shared["max_rotation_rad"]
-        )
+        overrides = load_task(task).get("harness_overrides", {})
+        translation_limit = overrides.get("max_translation_m", shared["max_translation_m"])
+        rotation_limit = overrides.get("max_rotation_rad", shared["max_rotation_rad"])
         total = len(data["action/left_ee_poses"])
         starts = select_starts(
-            data, horizon, chunks, max_translation_m=shared["max_translation_m"],
+            data, horizon, chunks, max_translation_m=translation_limit,
             max_rotation_rad=rotation_limit,
         )
         examples = []

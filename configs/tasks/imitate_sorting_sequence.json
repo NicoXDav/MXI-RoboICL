@@ -1,5 +1,5 @@
 {
-  "task_note": "When an object is securely held above the correct basket with safe low clearance, release it without an unnecessary extra descent. Confirm that it remains in the basket after withdrawing the gripper before proceeding to the next object.",
+  "task_note": "",
   "official_task_documentation": {
     "version": "robodojo-public-2026-09-23",
     "source": "https://robodojo-benchmark.com/doc/sim-tasks/imitate-sorting-sequence/",

@@ -1,5 +1,5 @@
 {
-  "task_note": "Complete the three pours strictly one at a time. Visible liquid in a target bowl is not evidence of completion. For each pair, keep pouring until the source bottle is as fully emptied as physically possible and fresh RGB shows that sustained flow has ceased; only then restore it upright and begin the next pair.",
+  "task_note": "",
   "official_task_documentation": {
     "version": "robodojo-public-2026-09-23",
     "source": "https://robodojo-benchmark.com/doc/sim-tasks/pour-by-language/",

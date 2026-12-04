@@ -118,86 +118,6 @@ def build_runtime_reference(task, source, output, config, profile, data_root):
     )
 
 
-def enforce_reference_selection(task, shots, reference, archive, source_files):
-    """Require the one-shot TRAIN source and frame starts to match an archive row.
-
-    ``source_files`` is the output of :func:`reference_preflight`, which hashes
-    the raw HDF5 immediately before launch.  The gate deliberately does not
-    compare prompt, score, or profile metadata.
-    """
-    if shots != 1:
-        raise ValueError("Reference-selection enforcement currently requires --shots 1")
-    archive = absolute_path(archive)
-    reference = absolute_path(reference)
-    try:
-        document = json.loads(archive.read_text())
-    except FileNotFoundError:
-        raise FileNotFoundError(f"Reference-selection archive does not exist: {archive}") from None
-    except json.JSONDecodeError as error:
-        raise ValueError(f"Reference-selection archive is invalid JSON: {archive}") from error
-    rows = document.get("one_shot_references")
-    if not isinstance(rows, list):
-        raise ValueError(f"Reference-selection archive has no one_shot_references list: {archive}")
-    matches = [row for row in rows if isinstance(row, dict) and row.get("task") == task]
-    if len(matches) != 1:
-        raise ValueError(
-            f"Reference-selection archive must contain exactly one one-shot row for {task!r}; "
-            f"found {len(matches)}"
-        )
-    row = matches[0]
-    expected = row.get("selected_action_starts")
-    if (not isinstance(expected, list) or not expected
-            or any(type(frame) is not int or frame < 0 for frame in expected)):
-        raise ValueError(
-            f"Reference-selection archive row for {task!r} has no valid selected_action_starts"
-        )
-    expected_source = row.get("source")
-    expected_sha = expected_source.get("sha256") if isinstance(expected_source, dict) else None
-    if not isinstance(expected_sha, str) or len(expected_sha) != 64:
-        raise ValueError(
-            f"Reference-selection archive row for {task!r} has no valid source.sha256"
-        )
-    if not isinstance(source_files, list) or len(source_files) != 1:
-        raise ValueError("Reference-selection enforcement requires exactly one verified TRAIN source")
-    source = source_files[0]
-    if not isinstance(source, dict) or source.get("available") is not True:
-        raise ValueError("Reference-selection enforcement requires the raw TRAIN HDF5 to be available")
-    actual_sha = source.get("sha256")
-    if not isinstance(actual_sha, str) or len(actual_sha) != 64:
-        raise ValueError("Reference-selection enforcement received no valid raw TRAIN SHA256")
-    if actual_sha != expected_sha:
-        raise ValueError(
-            f"TRAIN source SHA256 differs from archive for {task!r}: "
-            f"expected {expected_sha}, got {actual_sha}"
-        )
-    bundle_path = reference / "train_reference_bundle.json"
-    try:
-        bundle = json.loads(bundle_path.read_text())
-    except FileNotFoundError:
-        raise FileNotFoundError(f"Materialized TRAIN bundle does not exist: {bundle_path}") from None
-    except json.JSONDecodeError as error:
-        raise ValueError(f"Materialized TRAIN bundle is invalid JSON: {bundle_path}") from error
-    episodes = bundle.get("episodes")
-    if not isinstance(episodes, list) or len(episodes) != 1:
-        raise ValueError("Reference-selection enforcement requires exactly one TRAIN episode")
-    actual = episodes[0].get("selected_action_starts") if isinstance(episodes[0], dict) else None
-    if (not isinstance(actual, list) or not actual
-            or any(type(frame) is not int or frame < 0 for frame in actual)):
-        raise ValueError("Materialized TRAIN bundle has no valid selected_action_starts")
-    if actual != expected:
-        raise ValueError(
-            f"TRAIN selected_action_starts differ from archive for {task!r}: "
-            f"expected {expected}, got {actual}"
-        )
-    return {
-        "enabled": True,
-        "archive": str(archive),
-        "task": task,
-        "source_sha256": actual_sha,
-        "selected_action_starts": actual,
-    }
-
-
 def asset_preflight(data_root, layout_path):
     lock = json.loads((CODE / "configs/data.lock.json").read_text())["assets"]
     manifest_path = data_root / ".roboicl-assets.json"
@@ -440,7 +360,8 @@ def validate_train_actions(rows, config):
 
 def check(task, shots, seed, layout, variant, action_horizon=None, *,
           data_root=None, sim_python=None, policy_python=None, profile=None,
-          reference=None, preflight_report=None):
+          reference=None, preflight_report=None, task_note=False,
+          enable_task_geometry=False, enable_route_tools=False):
     data_root = get_data_root(data_root)
     sim_python = python_path(sim_python or os.environ.get("ROBOICL_SIM_PYTHON", sys.executable))
     policy_python = python_path(policy_python or os.environ.get("ROBOICL_POLICY_PYTHON", sys.executable))
@@ -480,13 +401,19 @@ def check(task, shots, seed, layout, variant, action_horizon=None, *,
     # common harness in every task file.
     config.update(c.get("harness_overrides", {}))
     config.update(predict_horizon=task_horizons[task], execute_horizon=task_horizons[task])
-    config["task_note"] = c["task_note"].strip()
-    # The optional landmark contract is exposed only for its owning task.
-    geometry_task = os.environ.get("ROBOICL_TASK_GEOMETRY", config.get("icl_task_geometry_kind", ""))
+    config["task_note"] = c["task_note"].strip() if task_note else ""
+    # Optional task-local tools remain disabled by default unless explicitly requested.
+    geometry_task = (
+        "hang_mugs" if enable_task_geometry
+        else os.environ.get("ROBOICL_TASK_GEOMETRY", config.get("icl_task_geometry_kind", "")).strip()
+    )
     if geometry_task and (geometry_task != "hang_mugs" or task != geometry_task):
-        raise ValueError("ROBOICL_TASK_GEOMETRY=hang_mugs requires the hang_mugs task")
+        raise ValueError("--enable-task-geometry / ROBOICL_TASK_GEOMETRY=hang_mugs requires the hang_mugs task")
     config["icl_task_geometry_kind"] = geometry_task
-    pour_variant = os.environ.get("ROBOICL_POUR_VARIANT", config.get("icl_pour_variant", ""))
+    pour_variant = (
+        "R" if enable_route_tools
+        else os.environ.get("ROBOICL_POUR_VARIANT", config.get("icl_pour_variant", "")).strip()
+    )
     if pour_variant:
         from roboicl.icl_pour_tools import icl_validate_pour_scope
         icl_validate_pour_scope(task, pour_variant)
@@ -612,29 +539,18 @@ def main():
     ap.add_argument("--results-root", default=str(get_results_root()))
     ap.add_argument("--reference", type=Path,
                     help="Optional explicit verified few-shot bundle; defaults to runtime uniform selection for 1-shot")
-    ap.add_argument(
-        "--enforce-reference-selection",
-        action=argparse.BooleanOptionalAction,
-        default=False,
-        help=(
-            "Before launching the simulator, require the materialized one-shot TRAIN "
-            "source SHA256 and selected_action_starts to exactly match the archive row. "
-            "Requires an external --reference-archive; disabled by default."
-        ),
-    )
-    ap.add_argument(
-        "--reference-archive",
-        type=Path,
-        help=(
-            "Path to an external reference-selection manifest."
-        ),
-    )
     ap.add_argument("--sim-python", default=os.environ.get("ROBOICL_SIM_PYTHON", sys.executable))
     ap.add_argument("--policy-python", default=os.environ.get("ROBOICL_POLICY_PYTHON", sys.executable))
     ap.add_argument("--conda-exe", default=os.environ.get("ROBOICL_CONDA_EXE"),
                     help="Optional conda executable for activating each interpreter's environment")
     ap.add_argument("--port", type=int)
     ap.add_argument("--action-horizon", type=int, default=None, help="Override both prediction and execution steps; few-shot needs matching reference")
+    ap.add_argument("--task-note", action="store_true",
+                    help="Include the task's optional additional instruction")
+    ap.add_argument("--enable-task-geometry", action="store_true",
+                    help="Enable optional handle/peg landmark measurement (hang_mugs only)")
+    ap.add_argument("--enable-route-tools", action="store_true",
+                    help="Enable optional route preview and transfer tools (pour_balls_into_vase only)")
     ap.add_argument("--reasoning-effort", choices=["low", "medium", "high", "xhigh", "max"], default=None)
     output_group = ap.add_mutually_exclusive_group()
     output_group.add_argument("--max-output-tokens", type=int, default=None)
@@ -646,9 +562,6 @@ def main():
         help="Render diagnostic only; no policy API or robot actions",
     )
     args = ap.parse_args()
-
-    if args.enforce_reference_selection and args.reference_archive is None:
-        ap.error("--enforce-reference-selection requires --reference-archive PATH")
 
     if min(args.seed, args.gpu) < 0 or (args.layout is not None and args.layout < 0):
         ap.error("seed/layout/gpu must be nonnegative")
@@ -689,6 +602,9 @@ def main():
         data_root=data_root, sim_python=sim_python, policy_python=policy_python, profile=profile,
         reference=args.reference,
         preflight_report=preflight_report,
+        task_note=args.task_note,
+        enable_task_geometry=args.enable_task_geometry,
+        enable_route_tools=args.enable_route_tools,
     )
     asset_report = asset_preflight(data_root, layout_path)
 
@@ -872,7 +788,6 @@ def main():
         "provider_stream": env["ASTRA_STREAM"] == "1",
         "provider_http_backend": "python-urllib",
         "effective_train_reference_strategy": reference_strategy,
-        "source_manifest_sha256": sha(CODE / "RELEASE_MANIFEST.json") if (CODE / "RELEASE_MANIFEST.json").is_file() else None,
         "reference_preflight": preflight_report,
         "asset_preflight": asset_report,
     }
@@ -892,6 +807,14 @@ def main():
         for k in ["ASTRA_API_KEY", "ASTRA_ENDPOINT"]:
             if not env.get(k):
                 raise ValueError(f"Supply {k} externally")
+        if env["ASTRA_ENDPOINT"] == "https://api.example.com/v1/responses":
+            raise ValueError(
+                "Configure a real Responses API endpoint in your profile (not https://api.example.com/v1/responses)"
+            )
+        if args.model == "your-model":
+            raise ValueError(
+                "Configure a real model name in your profile, ASTRA_MODEL, or --model (not your-model)"
+            )
 
     results_root.mkdir(parents=True, exist_ok=True)
     gpu_slot, lock = acquire_gpu_slot(args.gpu, args.gpu_slot, results_root=results_root)
@@ -914,16 +837,6 @@ def main():
             env["ASTRA_DEMO_MANIFEST"] = str(ref / "train_reference_bundle.json")
             record["demo_manifest"] = env["ASTRA_DEMO_MANIFEST"]
             record["reference_preflight"] = preflight_report
-        if args.enforce_reference_selection and args.shots:
-            record["reference_selection_enforcement"] = enforce_reference_selection(
-                args.task, args.shots, ref, args.reference_archive,
-                preflight_report["source_files"],
-            )
-        elif args.enforce_reference_selection:
-            record["reference_selection_enforcement"] = {
-                "enabled": False,
-                "reason": "zero_shot_has_no_train_reference",
-            }
         if args.official_layout_id is not None:
             layout_ids = sorted(
                 int(path.stem.rsplit("_", 1)[-1])

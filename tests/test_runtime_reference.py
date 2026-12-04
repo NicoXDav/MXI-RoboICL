@@ -1,4 +1,3 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +9,6 @@ from roboicl.policy.image_budget import anchored_image_budget, reference_image_c
 from roboicl.reference import select_starts
 from roboicl.run import (
     build_runtime_reference,
-    enforce_reference_selection,
     runtime_reference_source,
 )
 
@@ -124,79 +122,19 @@ class RuntimeReferenceTest(unittest.TestCase):
             with self.assertRaisesRegex(FileNotFoundError, "found 2"):
                 runtime_reference_source(root, "example")
 
-    def test_reference_selection_enforcement_matches_source_and_starts(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            archive = root / "archive.json"
-            reference = root / "reference"
-            reference.mkdir()
-            archive.write_text(json.dumps({
-                "one_shot_references": [{
-                    "task": "example",
-                    "selected_action_starts": [0, 20, 40],
-                    "source": {"sha256": "a" * 64},
-                }],
-            }))
-            (reference / "train_reference_bundle.json").write_text(json.dumps({
-                "episodes": [{"selected_action_starts": [0, 20, 40]}],
-                "unrelated_bundle_field": "intentionally-not-checked",
-            }))
+    def test_select_starts_honors_task_translation_override(self):
+        source = _stationary_source(61)
+        targets = source["action/left_ee_poses"]
+        targets[55:, 0] = 0.032
+        states = targets.copy()
+        states[1:] = targets[:-1]
+        source["state/left_ee_poses"] = states
+        source["action/left_ee_poses"] = targets
 
-            result = enforce_reference_selection(
-                "example", 1, reference, archive,
-                [{"path": str(root / "episode.hdf5"), "sha256": "a" * 64, "available": True}],
-            )
-
-            self.assertEqual(result["selected_action_starts"], [0, 20, 40])
-            self.assertEqual(result["source_sha256"], "a" * 64)
-
-    def test_reference_selection_enforcement_rejects_a_different_selection(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            archive = root / "archive.json"
-            reference = root / "reference"
-            reference.mkdir()
-            archive.write_text(json.dumps({
-                "one_shot_references": [{
-                    "task": "example", "selected_action_starts": [0, 20],
-                    "source": {"sha256": "a" * 64},
-                }],
-            }))
-            (reference / "train_reference_bundle.json").write_text(json.dumps({
-                "episodes": [{"selected_action_starts": [0, 21]}],
-            }))
-
-            with self.assertRaisesRegex(ValueError, "differ from archive"):
-                enforce_reference_selection(
-                    "example", 1, reference, archive,
-                    [{"path": str(root / "episode.hdf5"), "sha256": "a" * 64, "available": True}],
-                )
-
-    def test_reference_selection_enforcement_rejects_a_different_source(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            archive = root / "archive.json"
-            reference = root / "reference"
-            reference.mkdir()
-            archive.write_text(json.dumps({
-                "one_shot_references": [{
-                    "task": "example",
-                    "selected_action_starts": [0, 20],
-                    "source": {"sha256": "a" * 64},
-                }],
-            }))
-            (reference / "train_reference_bundle.json").write_text(json.dumps({
-                "episodes": [{"selected_action_starts": [0, 20]}],
-            }))
-
-            with self.assertRaisesRegex(ValueError, "SHA256 differs from archive"):
-                enforce_reference_selection(
-                    "example", 1, reference, archive,
-                    [{"path": str(root / "episode.hdf5"), "sha256": "b" * 64, "available": True}],
-                )
-
-    def test_experiment_reference_archive_is_not_bundled(self):
-        self.assertFalse(Path("configs/references").exists())
+        with self.assertRaisesRegex(ValueError, "disjoint|bounds"):
+            select_starts(source, horizon=5, count=12, max_translation_m=0.03)
+        starts = select_starts(source, horizon=5, count=12, max_translation_m=0.034)
+        self.assertEqual(starts[-1], 55)
 
 
 if __name__ == "__main__":

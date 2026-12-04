@@ -20,7 +20,7 @@ from roboicl.policy.bounded_policy import RequestTransportError
 from roboicl.policy.astra_policy import CAMERAS
 
 
-def observation(step=0):
+def observation(step=0, scale=1):
     state = {
         'left_ee_pose': [-.12, 0, 0, 1, 0, 0, 0],
         'right_ee_pose': [-.12, 0, 0, 1, 0, 0, 0],
@@ -30,8 +30,8 @@ def observation(step=0):
     cameras = {}
     for name, x in zip(CAMERAS, [0., .04, -.04]):
         transform = np.eye(4); transform[:3, 3] = [x, 0., .2]
-        cameras[name] = {'intrinsic_matrix': [[100, 0, 32], [0, 100, 24], [0, 0, 1]],
-                         'camera_to_environment': transform.tolist(), 'shape': [48, 64, 3]}
+        cameras[name] = {'intrinsic_matrix': [[100 * scale, 0, 32 * scale], [0, 100 * scale, 24 * scale], [0, 0, 1]],
+                         'camera_to_environment': transform.tolist(), 'shape': [48 * scale, 64 * scale, 3]}
     wrists = {name: deepcopy(cameras[name]) for name in CAMERAS if name != 'cam_head'}
     meta = {
         'wrist_calibration_context': {
@@ -52,7 +52,7 @@ def observation(step=0):
                 'camera_calibration_context': {'source': 'TEST_RUNTIME', 'observation_step': step,
                     'robot_state': deepcopy(state), 'cameras': cameras}},
             'state': state,
-            'vision': {name: {'color': np.full((48, 64, 3), 100, np.uint8)} for name in CAMERAS}}
+            'vision': {name: {'color': np.full((48 * scale, 64 * scale, 3), 100, np.uint8)} for name in CAMERAS}}
 
 
 def call(args, call_id='act-1'):

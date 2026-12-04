@@ -1,5 +1,5 @@
 {
-  "task_note": "Read every digit and its orientation from current RGB, then place them in descending order from left to right. Account for the held digit's offset, keep each face readable and flat, and verify support after release. Correct misplaced digits without disturbing completed pads, then return both arms.",
+  "task_note": "",
   "official_task_documentation": {
     "version": "robodojo-runtime-43fb1ba",
     "source": "https://github.com/Mosi-AI/RoboDojo/blob/43fb1ba80b9a654f6b37ead0019ec411ff894351/task/RoboDojo/tasks/arrange_largest_number.py",

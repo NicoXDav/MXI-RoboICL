@@ -26,8 +26,8 @@ cp configs/experimental/visual_feedback/tri.json /path/to/visual-profile.json
 ```
 
 Copy the chosen preset and configure its endpoint and model as described in the README.
-Select the configured copy with `--profile`. The launch chain remains the runner's
-`roboicl.run -> scripts/eval_policy.sh -> main.py -> deploy -> rollout`.
+Select the configured copy with `--profile`. The launch chain remains
+`roboicl.run -> third_party/RoboDojo/scripts/eval_policy.sh -> main.py -> deploy -> rollout`.
 Do not pass `--layout` for official full-task evaluation; see the main README.
 The presets omit unsupported provider cache extensions. Set `ASTRA_API_KEY` as described in the README. Offline tests require no API key or GPU.
 
@@ -145,11 +145,9 @@ fallback is introduced. The configured run, request and consecutive-failure limi
 
 Logs retain actual requests/responses and additionally include camera calibration,
 Head projections, localization results/counts, depth declarations/rejections, and
-transport quarantine events. `triangulation_ok` means geometry passed checks;
-`syntax_valid` for depth means declaration validation only. Neither means that
-the model used the information or that task performance improved. Offline checks
-do not establish task performance; evaluate the selected preset in the simulator
-for that purpose.
+transport quarantine events. `triangulation_ok` indicates geometric checks passed; `syntax_valid` for depth
+indicates schema validation passed. Evaluate the selected preset in the
+simulator to measure task performance.
 
 ## Offline verification
 

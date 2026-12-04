@@ -22,11 +22,10 @@ EXPECTED_PROTOCOLS = {
 }
 
 OPERATIONAL_HINT_TASKS = {
-    "arrange_largest_number", "classify_objects", "fasten_screws", "fill_egg_holder", "hang_mugs",
+    "classify_objects", "fasten_screws", "fill_egg_holder", "hang_mugs",
     "insert_key", "make_kong", "make_toast", "organize_table", "pack_objects_into_box",
-    "play_stacking_toy", "plug_in_charger", "push_T", "sweep_blocks",
-    "imitate_sorting_sequence", "sort_nesting_dolls_by_size",
-    "pour_balls_into_vase", "pour_by_language",
+    "play_stacking_toy", "push_T", "sweep_blocks",
+    "pour_balls_into_vase",
     "pour_liquid_into_cup", "store_laptop_and_headphones",
 }
 

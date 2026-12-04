@@ -82,9 +82,9 @@ class DialogueConfig:
     max_context_wire_bytes: int | None = None
     max_context_reserved_tokens: int | None = None
     cache_mode: str = 'implicit'
-    # Azure's Responses API accepts prompt_cache_options. OpenAI-compatible
-    # gateways may still support prompt_cache_key while rejecting this
-    # provider-specific options object, so expose the capability separately.
+    # Some Responses API gateways accept prompt_cache_options, while other
+    # OpenAI-compatible gateways support prompt_cache_key without this object,
+    # so expose the capability separately.
     provider_prompt_cache_options: bool = True
     # Explicit content breakpoints are a separate provider capability. Some
     # gateways accept prompt_cache_key while intermittently routing requests

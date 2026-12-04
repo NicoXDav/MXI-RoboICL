@@ -20,7 +20,7 @@ def data_root(value=None) -> Path:
 
 
 def results_root(value=None) -> Path:
-    return Path(value or os.environ.get("ROBOICL_RESULTS_ROOT") or CODE / "result_official").expanduser().resolve()
+    return Path(value or os.environ.get("ROBOICL_RESULTS_ROOT") or CODE / "results").expanduser().resolve()
 
 
 def python_paths(context: str = "policy") -> list[str]:

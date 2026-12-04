@@ -22,8 +22,5 @@
         "condition": "All three mugs are hung on the rack and the robot returns to origin."
       }
     ]
-  },
-  "harness_overrides": {
-    "icl_task_geometry_kind": "hang_mugs"
   }
 }

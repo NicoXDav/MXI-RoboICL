@@ -1,6 +1,6 @@
-# Reported benchmark results
+# Benchmark Results
 
-These are the aggregate results reported in the paper. The cover plot is rendered from the paper's benchmark figure.
+Summary of the evaluation results reported in the MXI-RoboICL paper on RoboDojo with GPT-6 Astra.
 
 | Category | Tasks | Scored layouts | Mean |
 |---|---:|---:|---:|
@@ -10,22 +10,18 @@ These are the aggregate results reported in the paper. The cover plot is rendere
 | Memory | 6 | 120 | 98.33 |
 | **Four-category overall** | **34** | **680** | **75.99** |
 
-The four-category score weights tasks equally within each category, then weights the four category means equally. Values are rounded only after aggregation. Every non-Open task contributes 20 scored layouts; Generalization includes standard and random scenes.
+Tasks are weighted equally within each category, and categories are weighted equally overall. Each core task is evaluated on 20 layouts (10 standard and 10 randomized for Generalization).
 
 | Additional comparison | Mean |
 |---|---:|
-| Open: eight historical tasks | 73.13 |
-| Five-category overall | 75.41 |
+| Open category (8 zero-shot tasks) | 73.13 |
+| Five-category overall (42 tasks) | 75.41 |
 | Shared 22-task, three-category mean | 80.66 |
-| Original RoboICL on those three categories | 50.88 |
-| Gain over original RoboICL | 29.79 |
+| Original RoboICL Report (22 shared tasks) | 50.88 |
+| Gain over original RoboICL | +29.79 |
 
-Open results are historical reported scores, separate from the final 680-layout non-Open evaluation. The shared 22-task comparison covers Precision, Long-Horizon, and Memory.
+The shared 22-task comparison covers Precision, Long-Horizon, and Memory.
 
-## Configuration scope
+## Default Configuration
 
-The reported non-Open configuration uses one demonstration, J18/B6, task-specific fixed action horizons, calibrated camera views, wrist gripper guides, and `act` as the model-facing tool. The Open configuration uses zero demonstrations and J0/B25.
-
-Task-local route tools, landmark measurements, alternative task guidance, and visual-feedback presets define additional configurations. Enabling them or changing demonstrations is not a reproduction of the reported core benchmark.
-
-Runtime evaluation writes its own outputs under the configured results directory.
+The default one-shot profile (`configs/protocols/one_shot_j18_b6.json`) uses J18/B6 with task-specific action horizons (`configs/adaptive_horizons.json`), calibrated camera views, observation-bound wrist poses, and projected wrist grasp references over the `act` interface. Optional task notes and task-local tools are disabled by default; see the [README](../README.md#optional-extensions) to enable them.
