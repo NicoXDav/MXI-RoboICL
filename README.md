@@ -22,19 +22,19 @@ By default, `roboicl.run` runs the shared one-shot **J18/B6** geometry-aware `ac
 
 ## Results
 
-Evaluated on RoboDojo with GPT-6 Astra across 34 core benchmark tasks (20 layouts per task; 680 layouts total):
+Evaluated on RoboDojo with GPT-6 Astra across 34 core benchmark tasks (up to 20 layouts per task; 591 scored layouts total):
 
 ![Benchmark performance](images/teaser_benchmark.png)
 
 | Category | Tasks | Scored layouts | MXI-RoboICL |
 |---|---:|---:|---:|
-| Generalization | 12 | 240 | 61.96 |
-| Precision | 8 | 160 | 72.13 |
-| Long-Horizon | 8 | 160 | 71.53 |
-| Memory | 6 | 120 | 98.33 |
-| **Four-category overall** | **34** | **680** | **75.99** |
+| Generalization | 12 | 224 | 61.95 |
+| Precision | 8 | 150 | 72.13 |
+| Long-Horizon | 8 | 123 | 71.48 |
+| Memory | 6 | 94 | 98.15 |
+| **Four-category overall** | **34** | **591** | **75.93** |
 
-Across all 42 tasks (including the 8 zero-shot Open tasks at **73.13**), MXI-RoboICL achieves a five-category mean of **75.41**. On the 22 tasks shared with the original RoboICL Report, the three-category mean increases from **50.88 to 80.66 (+29.79 points)**. See [docs/benchmark.md](docs/benchmark.md) for full details.
+Across all 42 tasks (including the 8 zero-shot Open tasks at **73.13**), MXI-RoboICL achieves a five-category mean of **75.37**. On the 22 tasks shared with the original RoboICL Report, the three-category mean increases from **50.88 to 80.58 (+29.71 points)** (and from **64.73 to 81.53**, **+16.80 points**, on the 17 tasks evaluated by both methods). See [docs/benchmark.md](docs/benchmark.md) for full details.
 
 ---
 

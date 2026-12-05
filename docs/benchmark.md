@@ -4,21 +4,22 @@ Summary of the evaluation results reported in the MXI-RoboICL paper on RoboDojo 
 
 | Category | Tasks | Scored layouts | Mean |
 |---|---:|---:|---:|
-| Generalization | 12 | 240 | 61.96 |
-| Precision | 8 | 160 | 72.13 |
-| Long-Horizon | 8 | 160 | 71.53 |
-| Memory | 6 | 120 | 98.33 |
-| **Four-category overall** | **34** | **680** | **75.99** |
+| Generalization | 12 | 224 | 61.95 |
+| Precision | 8 | 150 | 72.13 |
+| Long-Horizon | 8 | 123 | 71.48 |
+| Memory | 6 | 94 | 98.15 |
+| **Four-category overall** | **34** | **591** | **75.93** |
 
-Tasks are weighted equally within each category, and categories are weighted equally overall. Each core task is evaluated on 20 layouts (10 standard and 10 randomized for Generalization).
+Tasks are weighted equally within each category, and categories are weighted equally overall. Core tasks are evaluated on up to 20 public layouts each (3 to 20 scored layouts per task; 591 scored layouts in total, pooling standard and randomized layouts for Generalization).
 
 | Additional comparison | Mean |
 |---|---:|
 | Open category (8 zero-shot tasks) | 73.13 |
-| Five-category overall (42 tasks) | 75.41 |
-| Shared 22-task, three-category mean | 80.66 |
+| Five-category overall (42 tasks) | 75.37 |
+| Shared 22-task, three-category mean | 80.58 |
 | Original RoboICL Report (22 shared tasks) | 50.88 |
-| Gain over original RoboICL | +29.79 |
+| Gain over original RoboICL (22 shared tasks) | +29.71 |
+| Shared 17-task mean excluding waived tasks (MXI / RoboICL) | 81.53 / 64.73 (+16.80) |
 
 The shared 22-task comparison covers Precision, Long-Horizon, and Memory.
 
