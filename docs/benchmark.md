@@ -6,11 +6,11 @@ Summary of the evaluation results reported in the MXI-RoboICL paper on RoboDojo 
 |---|---:|---:|---:|
 | Generalization | 12 | 224 | 61.95 |
 | Precision | 8 | 150 | 72.13 |
-| Long-Horizon | 8 | 123 | 71.48 |
+| Long-Horizon | 8 | 129 | 71.48 |
 | Memory | 6 | 94 | 98.15 |
-| **Four-category overall** | **34** | **591** | **75.93** |
+| **Four-category overall** | **34** | **597** | **75.93** |
 
-Of 598 core layout records, 591 have numerical scores, with 3–20 scored layouts per task. Each task score averages its scored layouts. Each category weights its tasks equally, and the overall score weights the four categories equally. For Generalization, the paper pools standard and randomized layouts within each task. Weighting the two variants equally, as on the RoboDojo leaderboard, gives 61.91 for Generalization and 75.92 overall.
+Of 604 core layout records, 597 have numerical scores, with 8–20 scored layouts per task. Organize Table averages 83.33 on nine scored layouts, including six follow-up evaluations. Each task score averages its scored layouts. Each category weights its tasks equally, and the overall score weights the four categories equally. For Generalization, the paper pools standard and randomized layouts within each task. Weighting the two variants equally, as on the RoboDojo leaderboard, gives 61.91 for Generalization and 75.92 overall.
 
 | Additional comparison | Mean |
 |---|---:|

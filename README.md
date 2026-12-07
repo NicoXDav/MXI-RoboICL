@@ -22,7 +22,7 @@ By default, `roboicl.run` runs the shared one-shot **J18/B6** geometry-aware `ac
 
 ## Results
 
-RoboDojo progress scores for GPT-6 Astra across 34 core tasks, with 591 scored layouts.
+RoboDojo progress scores for GPT-6 Astra across 34 core tasks, with 597 scored layouts.
 
 ![Benchmark performance](images/teaser_benchmark.png)
 
@@ -30,9 +30,9 @@ RoboDojo progress scores for GPT-6 Astra across 34 core tasks, with 591 scored l
 |---|---:|---:|---:|
 | Generalization | 12 | 224 | 61.95 |
 | Precision | 8 | 150 | 72.13 |
-| Long-Horizon | 8 | 123 | 71.48 |
+| Long-Horizon | 8 | 129 | 71.48 |
 | Memory | 6 | 94 | 98.15 |
-| **Four-category overall** | **34** | **591** | **75.93** |
+| **Four-category overall** | **34** | **597** | **75.93** |
 
 The eight zero-shot Open tasks average **73.13**, bringing the five-category mean to **75.37** across 42 tasks. On the 22 non-Open tasks shared with RoboICL v1, the three-category mean rises from **50.88 to 80.58 (+29.71 points)**. On the 17 tasks both systems evaluated, it rises from **64.73 to 81.53 (+16.80 points)**. See [benchmark results](docs/benchmark.md) for the scoring protocol.
 
