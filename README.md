@@ -2,7 +2,6 @@
 <p align="center"><em>Geometry-Aware Embodied In-Context Learning</em></p>
 <p align="center">
   <a href="https://nicoxdav.github.io/agp-trajectory-replay/roboicl/">Project Page</a> ·
-  <a href="https://nicoxdav.github.io/agp-trajectory-replay/roboicl/MXI-RoboICL.pdf">Paper (PDF)</a> ·
   <a href="docs/benchmark.md">Results</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#offline-tests">Offline Tests</a>
