@@ -1,7 +1,7 @@
 <h1 align="center">MXI-RoboICL</h1>
 <p align="center"><em>Geometry-Aware Embodied In-Context Learning</em></p>
 <p align="center">
-  <a href="https://nicoxdav.github.io/agp-trajectory-replay/roboicl/">Project Page</a> ·
+  <a href="https://mxiteam.github.io/roboicl/">Project Page</a> ·
   <a href="docs/benchmark.md">Results</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#offline-tests">Offline Tests</a>
@@ -45,7 +45,7 @@ The eight zero-shot Open tasks average **73.13**, bringing the five-category mea
 Full simulation requires **Linux, an NVIDIA GPU (CUDA/Vulkan), and Isaac Sim 5.1**. The policy (Python 3.11) and simulator run in separate Python environments; offline tests also run on macOS without Isaac Sim or an API key.
 
 ```bash
-git clone --recurse-submodules https://github.com/NicoXDav/MXI-RoboICL.git
+git clone --recurse-submodules https://github.com/MXITeam/MXI-RoboICL
 cd MXI-RoboICL
 ```
 
