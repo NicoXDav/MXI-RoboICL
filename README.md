@@ -1,7 +1,8 @@
 <h1 align="center">MXI-RoboICL</h1>
 <p align="center"><em>Geometry-Aware Embodied In-Context Learning</em></p>
 <p align="center">
-  <a href="https://mxiteam.github.io/roboicl/">Project Page</a> ·
+  <a href="https://nicoxdav.github.io/agp-trajectory-replay/roboicl/">Project Page</a> ·
+  <a href="https://nicoxdav.github.io/agp-trajectory-replay/roboicl/MXI-RoboICL.pdf">Paper (PDF)</a> ·
   <a href="docs/benchmark.md">Results</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#offline-tests">Offline Tests</a>
@@ -14,7 +15,7 @@
 It introduces three input designs on top of the shared `observation -> action -> receipt -> observation` closed-loop interface:
 - **Demonstration-focused context allocation (18/6):** Shifts a fixed 24-transition one-shot budget from 12/12 to 18 demonstration and 6 online transitions while retaining temporal anchors and recent execution receipts.
 - **Observation-bound camera geometry:** Pairs every retained wrist image—across demonstrations and live rollouts—with its capture-time camera extrinsics and proprioceptive state.
-- **Visual and numerical grasp references:** Projects the nominal grasp center (red cross) and inner finger-pad edges (cyan segments) onto wrist RGB views alongside their 3D and pixel coordinates.
+- **Visual and numerical grasp references:** Marks the nominal grasp center and inner finger-pad edges in each wrist view. The policy receives their pixel coordinates, the 3D grasp center, and the distance between the pads.
 
 By default, `roboicl.run` runs the shared one-shot **J18/B6** geometry-aware `act` policy with **no task-specific notes and no task-local tools**.
 
@@ -22,7 +23,7 @@ By default, `roboicl.run` runs the shared one-shot **J18/B6** geometry-aware `ac
 
 ## Results
 
-Evaluated on RoboDojo with GPT-6 Astra across 34 core benchmark tasks (up to 20 layouts per task; 591 scored layouts total):
+RoboDojo progress scores for GPT-6 Astra across 34 core tasks, with 591 scored layouts.
 
 ![Benchmark performance](images/teaser_benchmark.png)
 
@@ -34,7 +35,7 @@ Evaluated on RoboDojo with GPT-6 Astra across 34 core benchmark tasks (up to 20 
 | Memory | 6 | 94 | 98.15 |
 | **Four-category overall** | **34** | **591** | **75.93** |
 
-Across all 42 tasks (including the 8 zero-shot Open tasks at **73.13**), MXI-RoboICL achieves a five-category mean of **75.37**. On the 22 tasks shared with the original RoboICL Report, the three-category mean increases from **50.88 to 80.58 (+29.71 points)** (and from **64.73 to 81.53**, **+16.80 points**, on the 17 tasks evaluated by both methods). See [docs/benchmark.md](docs/benchmark.md) for full details.
+The eight zero-shot Open tasks average **73.13**, bringing the five-category mean to **75.37** across 42 tasks. On the 22 non-Open tasks shared with RoboICL v1, the three-category mean rises from **50.88 to 80.58 (+29.71 points)**. On the 17 tasks both systems evaluated, it rises from **64.73 to 81.53 (+16.80 points)**. See [benchmark results](docs/benchmark.md) for the scoring protocol.
 
 ---
 
@@ -45,7 +46,7 @@ Across all 42 tasks (including the 8 zero-shot Open tasks at **73.13**), MXI-Rob
 Full simulation requires **Linux, an NVIDIA GPU (CUDA/Vulkan), and Isaac Sim 5.1**. The policy (Python 3.11) and simulator run in separate Python environments; offline tests also run on macOS without Isaac Sim or an API key.
 
 ```bash
-git clone --recurse-submodules https://github.com/MXITeam/MXI-RoboICL.git
+git clone --recurse-submodules https://github.com/NicoXDav/MXI-RoboICL.git
 cd MXI-RoboICL
 ```
 
@@ -89,7 +90,7 @@ For one-shot tasks, place one raw HDF5 demonstration from the [RoboDojo dataset]
 data/runtime-data/<task>/train/episode_*.hdf5
 ```
 
-At launch, the runner uniformly samples 18 non-overlapping action windows and validates action limits, images, and observation-bound calibration automatically.
+At launch, the runner samples 18 non-overlapping action windows across the demonstration, from the first window to the last one that satisfies the action limits. It checks the images and their capture-time calibration.
 
 ### 3. Run Evaluation
 

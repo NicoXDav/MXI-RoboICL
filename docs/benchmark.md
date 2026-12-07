@@ -10,7 +10,7 @@ Summary of the evaluation results reported in the MXI-RoboICL paper on RoboDojo 
 | Memory | 6 | 94 | 98.15 |
 | **Four-category overall** | **34** | **591** | **75.93** |
 
-Tasks are weighted equally within each category, and categories are weighted equally overall. Core tasks are evaluated on up to 20 public layouts each (3 to 20 scored layouts per task; 591 scored layouts in total, pooling standard and randomized layouts for Generalization).
+Of 598 core layout records, 591 have numerical scores, with 3–20 scored layouts per task. Each task score averages its scored layouts. Each category weights its tasks equally, and the overall score weights the four categories equally. For Generalization, the paper pools standard and randomized layouts within each task. Weighting the two variants equally, as on the RoboDojo leaderboard, gives 61.91 for Generalization and 75.92 overall.
 
 | Additional comparison | Mean |
 |---|---:|
@@ -19,9 +19,11 @@ Tasks are weighted equally within each category, and categories are weighted equ
 | Shared 22-task, three-category mean | 80.58 |
 | Original RoboICL Report (22 shared tasks) | 50.88 |
 | Gain over original RoboICL (22 shared tasks) | +29.71 |
-| Shared 17-task mean excluding waived tasks (MXI / RoboICL) | 81.53 / 64.73 (+16.80) |
+| 17 tasks evaluated by both methods (MXI / RoboICL) | 81.53 / 64.73 (+16.80) |
 
-The shared 22-task comparison covers Precision, Long-Horizon, and Memory.
+The 22 shared tasks span Precision, Long-Horizon, and Memory. RoboICL v1 assigned zero to five of these tasks without evaluating them.
+
+Table 5 of the paper lists the demonstration and action horizon for each core task. Fifteen tasks include an additional instruction; the remaining 19 use the shared inputs.
 
 ## Default Configuration
 
